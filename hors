@@ -1,0 +1,25 @@
+#!/bin/bash
+# hors '<commande>' : exécute la commande dans une fenêtre de terminal séparée, hors de l'assistant IA.
+# Rend la main tout de suite. hors --stats : bilan estimé des tokens épargnés.
+D=${HORS_DIR:-/tmp/hors}; S=${HORS_STATS:-${XDG_DATA_HOME:-$HOME/.local/share}/hors/stats.tsv}
+if [ "$1" = "--stats" ]; then
+  [ -s "$S" ] || { echo "aucune exécution enregistrée"; exit 0; }
+  awk -F'\t' '{n++; b+=$2; if($3!=0)e++} END{printf "%d exécutions (%d en échec)\n%d octets de sortie gardés hors du contexte\n≈ %d tokens épargnés (estimation : 1 token ≈ 4 octets)\n", n,e,b,b/4}' "$S"
+  exit 0
+fi
+[ -n "$1" ] || { echo "usage: hors '<commande>' | hors --stats" >&2; exit 2; }
+mkdir -p "$D" "$(dirname "$S")"; id=$(date +%H%M%S)-$$
+inner='cd "$1"; echo "$ $2"; bash -c "$2" 2>&1 | tee "$3.log"; rc=${PIPESTATUS[0]}; echo $rc > "$3.rc"
+  printf "%s\t%s\t%s\n" "$(date -Is)" "$(wc -c < "$3.log")" "$rc" >> "$4"; echo
+  if [ $rc = 0 ]; then printf "\e[1;32m== OK ==\e[0m\n"; else printf "\e[1;31m== ÉCHEC (code %s) : copie l'"'"'erreur à l'"'"'assistant ==\e[0m\n" $rc; fi
+  echo "Entrée pour fermer"; read'
+args=(bash -c "$inner" _ "$PWD" "$1" "$D/$id" "$S")
+t=${TERMINAL:-}
+[ -n "$t" ] || for c in x-terminal-emulator gnome-terminal konsole xfce4-terminal kitty alacritty xterm; do command -v $c >/dev/null && { t=$c; break; }; done
+[ -n "$t" ] || { echo "aucun terminal trouvé (définis \$TERMINAL)" >&2; exit 1; }
+case $(basename "$t") in
+  gnome-terminal) "$t" -- "${args[@]}" ;;
+  xfce4-terminal) "$t" -x "${args[@]}" ;;
+  *) "$t" -e "${args[@]}" ;;
+esac >/dev/null 2>&1 &
+echo "lancé : $D/$id.log (code retour : $D/$id.rc)"
