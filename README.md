@@ -24,11 +24,13 @@ lancé : /tmp/hors/214102-346775.log (code retour : /tmp/hors/214102-346775.rc)
 
 ## Installation
 
+Une seule ligne : installe `hors` **et** ajoute la règle à ton assistant (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` s'ils existent). Rejouable sans doublon, et c'est aussi la mise à jour.
+
 ```
-mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/Kestrall/hors/main/hors -o ~/.local/bin/hors && chmod +x ~/.local/bin/hors
+curl -fsSL https://raw.githubusercontent.com/Kestrall/hors/main/install.sh | bash
 ```
 
-(`~/.local/bin` doit être dans ton `PATH` ; sinon, remplace-le par un dossier qui y est.) Mise à jour : relance la même ligne.
+`hors` va dans `~/.local/bin` (variable `HORS_BIN` pour changer) ; ce dossier doit être dans ton `PATH`, le script te prévient sinon. Lis `install.sh` avant si tu veux : il fait 25 lignes.
 
 Terminal détecté automatiquement (`$TERMINAL`, `x-terminal-emulator`, gnome-terminal, konsole, xfce4-terminal, kitty, alacritty, xterm). Il faut un environnement graphique.
 
@@ -41,9 +43,9 @@ hors --stats          # bilan estimé des tokens épargnés
 
 Variables : `TERMINAL` (terminal à utiliser), `HORS_DIR` (logs, défaut `/tmp/hors`), `HORS_STATS` (fichier de stats, défaut `~/.local/share/hors/stats.tsv`).
 
-## Règle à donner à l'assistant
+## Règle donnée à l'assistant
 
-À mettre dans `CLAUDE.md` / `AGENTS.md` :
+Ajoutée automatiquement par `install.sh` (entre `<!-- hors -->` et `<!-- /hors -->`). À la main, pour un autre assistant :
 
 ```
 Commande bash dont la sortie n'est pas nécessaire à la suite (déploiement, build, apt, sauvegarde) :
