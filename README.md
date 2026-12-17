@@ -25,8 +25,10 @@ lancé : /tmp/hors/214102-346775.log (code retour : /tmp/hors/214102-346775.rc)
 ## Installation
 
 ```
-install -m755 hors ~/.local/bin/hors    # ou ~/bin, ou n'importe quel dossier du PATH
+mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/Kestrall/hors/main/hors -o ~/.local/bin/hors && chmod +x ~/.local/bin/hors
 ```
+
+(`~/.local/bin` doit être dans ton `PATH` ; sinon, remplace-le par un dossier qui y est.) Mise à jour : relance la même ligne.
 
 Terminal détecté automatiquement (`$TERMINAL`, `x-terminal-emulator`, gnome-terminal, konsole, xfce4-terminal, kitty, alacritty, xterm). Il faut un environnement graphique.
 
